@@ -63,6 +63,27 @@ public final class GunsmithAssemblyTests {
         });
     }
 
+    /** A mechanical arm with a full stack of every ingredient in reach only carries over what is missing. */
+    @GameTest(template = "empty", timeoutTicks = 1200)
+    public static void mechanicalArmFeedsTheDeployer(GameTestHelper helper) {
+        Machines.deployerOverDepot(helper, DEPOT);
+        Machines.putOnDepot(helper, DEPOT, Machines.filterWith(AK47));
+        BlockPos iron = new BlockPos(6, 1, 5);
+        BlockPos lapis = new BlockPos(7, 1, 5);
+        BlockPos logs = new BlockPos(8, 1, 5);
+        for (BlockPos input : List.of(iron, lapis, logs)) {
+            helper.setBlock(input, AllBlocks.DEPOT.getDefaultState());
+        }
+        Machines.putOnDepot(helper, iron, new ItemStack(Items.IRON_INGOT, 64));
+        Machines.putOnDepot(helper, lapis, new ItemStack(Items.LAPIS_LAZULI, 64));
+        Machines.putOnDepot(helper, logs, new ItemStack(Items.OAK_LOG, 64));
+        Machines.arm(helper, new BlockPos(6, 1, 3), DEPLOYER, iron, lapis, logs);
+        helper.succeedWhen(() -> {
+            helper.assertValueEqual(Machines.count(Machines.items(helper, DEPOT), AK47), 1, "AK-47s on the depot");
+            helper.assertTrue(Machines.onDepot(helper, DEPOT).is(Registration.GUNSMITH_FILTER.get()), "the filter is still there");
+        });
+    }
+
     /** A player can also hand over whole stacks. The deployer takes what it needs in one hit and keeps the rest. */
     @GameTest(template = "empty", timeoutTicks = 400)
     public static void deployerTakesOnlyWhatIsMissing(GameTestHelper helper) {

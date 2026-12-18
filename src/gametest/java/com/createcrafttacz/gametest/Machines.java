@@ -9,6 +9,8 @@ import com.simibubi.create.content.kinetics.base.DirectionalKineticBlock;
 import com.simibubi.create.content.kinetics.belt.item.BeltConnectorItem;
 import com.simibubi.create.content.kinetics.deployer.DeployerBlock;
 import com.simibubi.create.content.kinetics.deployer.DeployerBlockEntity;
+import com.simibubi.create.content.kinetics.mechanicalArm.ArmBlockEntity;
+import com.simibubi.create.content.kinetics.mechanicalArm.ArmInteractionPoint;
 import com.simibubi.create.content.kinetics.motor.CreativeMotorBlockEntity;
 import com.simibubi.create.content.kinetics.simpleRelays.ShaftBlock;
 import com.simibubi.create.content.logistics.depot.DepotBlockEntity;
@@ -17,6 +19,8 @@ import com.simibubi.create.content.processing.burner.BlazeBurnerBlock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.Item;
@@ -89,6 +93,30 @@ final class Machines {
         }
         BeltConnectorItem.createBelts(helper.getLevel(), helper.absolutePos(start), helper.absolutePos(end));
         motor(helper, start.south(), Direction.NORTH, 64);
+    }
+
+    /** A running mechanical arm that carries items from the inputs to the output. */
+    static void arm(GameTestHelper helper, BlockPos pos, BlockPos output, BlockPos... inputs) {
+        helper.setBlock(pos, AllBlocks.MECHANICAL_ARM.getDefaultState());
+        helper.setBlock(pos.east(), AllBlocks.COGWHEEL.getDefaultState());
+        motor(helper, pos.east().above(), Direction.DOWN, 256);
+        ListTag points = new ListTag();
+        points.add(armPoint(helper, pos, output, ArmInteractionPoint.Mode.DEPOSIT));
+        for (BlockPos input : inputs) {
+            points.add(armPoint(helper, pos, input, ArmInteractionPoint.Mode.TAKE));
+        }
+        ArmBlockEntity arm = helper.getBlockEntity(pos);
+        CompoundTag saved = arm.saveWithFullMetadata(helper.getLevel().registryAccess());
+        saved.put("InteractionPoints", points);
+        arm.loadWithComponents(saved, helper.getLevel().registryAccess());
+    }
+
+    private static CompoundTag armPoint(GameTestHelper helper, BlockPos arm, BlockPos target, ArmInteractionPoint.Mode mode) {
+        ArmInteractionPoint point = ArmInteractionPoint.create(helper.getLevel(), helper.absolutePos(target), helper.getBlockState(target));
+        while (point.getMode() != mode) {
+            point.cycleMode();
+        }
+        return point.serialize(helper.absolutePos(arm));
     }
 
     private static void motor(GameTestHelper helper, BlockPos pos, Direction facing, int speed) {
