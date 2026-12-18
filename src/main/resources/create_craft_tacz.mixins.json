@@ -6,6 +6,7 @@
   "mixins": [
     "BasinRecipeMixin",
     "BeltDeployerCallbacksMixin",
+    "CommonAmmoIndexMixin",
     "DeployerFakePlayerAccessor",
     "DeployerItemHandlerMixin",
     "DepotBehaviourMixin",

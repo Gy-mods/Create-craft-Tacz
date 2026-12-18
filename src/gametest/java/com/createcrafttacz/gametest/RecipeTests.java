@@ -11,6 +11,7 @@ import com.createcrafttacz.tacz.TaczKind;
 import io.netty.buffer.Unpooled;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.nbt.NbtOps;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
@@ -91,6 +92,18 @@ public final class RecipeTests {
         helper.succeed();
     }
 
+    /** Pack makers can replace a generated recipe with their own file (see the test resources). */
+    @GameTest(template = "empty")
+    public static void dataPacksCanReplaceRecipes(GameTestHelper helper) {
+        GunsmithAssemblyRecipe stock = (GunsmithAssemblyRecipe) recipe(helper,
+                GunsmithAssemblyRecipe.idFor(Machines.attachment("tacz:stock_psg")));
+        helper.assertValueEqual(needed(stock.ingredients(), Items.STICK), 70, "sticks for the stock");
+        Recipe<?> ammo = recipe(helper, AmmoMixingRecipe.idFor(Machines.ammo("testpack:custom_recipe")));
+        helper.assertTrue(ammo.getIngredients().stream()
+                .anyMatch(ingredient -> ingredient.test(new ItemStack(Items.FLINT))), "flint for the ammo");
+        helper.succeed();
+    }
+
     @GameTest(template = "empty")
     public static void batchesFitIntoABasin(GameTestHelper helper) {
         // Fits as it is
@@ -101,6 +114,19 @@ public final class RecipeTests {
         assertBatch(helper, BasinBatch.fit(sized(110, 20, 12, 1), 24, 60), 12, 55, 10, 6, 1);
         // Nothing left to divide: the cost is capped
         assertBatch(helper, BasinBatch.fit(sized(100), 1, 60), 1, 64);
+        helper.succeed();
+    }
+
+    /** One popular gun pack has an ammo with a stack size of 160. Minecraft fails to save anything that contains it. */
+    @GameTest(template = "empty")
+    public static void everyAmmoCanBeSaved(GameTestHelper helper) {
+        for (TaczEntry entry : TaczCatalog.entries()) {
+            if (entry.kind() == TaczKind.AMMO) {
+                ItemStack ammo = entry.createStack(null);
+                helper.assertTrue(ItemStack.CODEC.encodeStart(helper.getLevel().registryAccess()
+                        .createSerializationContext(NbtOps.INSTANCE), ammo).isSuccess(), entry + " cannot be saved");
+            }
+        }
         helper.succeed();
     }
 

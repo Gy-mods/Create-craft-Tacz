@@ -1,0 +1,23 @@
+{
+  "type": "create_craft_tacz:ammo_mixing",
+  "ingredients": [
+    {
+      "item": "minecraft:stick"
+    },
+    {
+      "item": "minecraft:flint"
+    }
+  ],
+  "results": [
+    {
+      "id": "tacz:ammo",
+      "count": 4,
+      "components": {
+        "minecraft:custom_data": {
+          "AmmoId": "testpack:custom_recipe"
+        }
+      }
+    }
+  ],
+  "heat_requirement": "heated"
+}

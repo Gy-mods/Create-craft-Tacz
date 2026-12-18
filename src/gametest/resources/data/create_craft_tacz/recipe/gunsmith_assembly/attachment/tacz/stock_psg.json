@@ -1,0 +1,19 @@
+{
+  "type": "create_craft_tacz:gunsmith_assembly",
+  "ingredients": [
+    {
+      "ingredient": {
+        "item": "minecraft:stick"
+      },
+      "count": 70
+    }
+  ],
+  "result": {
+    "id": "tacz:attachment",
+    "components": {
+      "minecraft:custom_data": {
+        "AttachmentId": "tacz:stock_psg"
+      }
+    }
+  }
+}
