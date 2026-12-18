@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "type": "create_craft_tacz:empty_iron_ammo_box"
+    },
+    {
+      "item": "create:filter"
+    }
+  ],
+  "result": {
+    "id": "create_craft_tacz:gunsmith_filter"
+  }
+}

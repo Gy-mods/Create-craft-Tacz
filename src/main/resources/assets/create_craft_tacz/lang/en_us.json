@@ -1,0 +1,24 @@
+{
+  "item.create_craft_tacz.gunsmith_filter": "Gunsmith Filter",
+  "item.create_craft_tacz.gunsmith_filter.tooltip.summary": "Already contains _every gun, attachment and ammo_ of TaCZ and your gun packs. Can be used in _Filter Slots_ of Create's Components.",
+  "item.create_craft_tacz.gunsmith_filter.tooltip.condition1": "When R-Clicked",
+  "item.create_craft_tacz.gunsmith_filter.tooltip.behaviour1": "Opens the _configuration interface_. Click an item to switch it _on_ (green) or _off_ (red).",
+  "item.create_craft_tacz.gunsmith_filter.tooltip.condition2": "In the Filter Slot of a Basin",
+  "item.create_craft_tacz.gunsmith_filter.tooltip.behaviour2": "A _heated Mechanical Mixer_ makes the _ammo_ that is switched on.",
+  "item.create_craft_tacz.gunsmith_filter.tooltip.condition3": "On a Depot below a Deployer",
+  "item.create_craft_tacz.gunsmith_filter.tooltip.behaviour3": "With exactly _one gun or attachment_ switched on, the Deployer builds it from its _ingredients_. The filter stays on the Depot.",
+
+  "create_craft_tacz.gui.search": "Search...",
+  "create_craft_tacz.gui.enabled": "Enabled",
+  "create_craft_tacz.gui.disabled": "Disabled",
+  "create_craft_tacz.gui.category.all": "Everything",
+  "create_craft_tacz.gui.category.guns": "Guns",
+  "create_craft_tacz.gui.category.attachments": "Attachments",
+  "create_craft_tacz.gui.category.ammo": "Ammo",
+
+  "create_craft_tacz.assembly.parts": "Ingredients for the Deployer:",
+  "create_craft_tacz.assembly.building": "Building %s:",
+
+  "create_craft_tacz.recipe.ammo_mixing": "Ammo Mixing",
+  "create_craft_tacz.recipe.gunsmith_assembly": "Gunsmith Assembly"
+}

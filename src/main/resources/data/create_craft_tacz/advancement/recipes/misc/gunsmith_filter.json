@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_list_filter": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "create:filter"
+          }
+        ]
+      }
+    },
+    "has_the_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipe": "create_craft_tacz:gunsmith_filter"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_list_filter"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "create_craft_tacz:gunsmith_filter"
+    ]
+  }
+}

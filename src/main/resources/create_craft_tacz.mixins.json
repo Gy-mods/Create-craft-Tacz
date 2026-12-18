@@ -1,0 +1,19 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.createcrafttacz.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "BasinRecipeMixin",
+    "BeltDeployerCallbacksMixin",
+    "DeployerFakePlayerAccessor",
+    "DeployerItemHandlerMixin",
+    "DepotBehaviourMixin",
+    "DepotBlockEntityMixin",
+    "DepotItemHandlerMixin",
+    "MechanicalMixerBlockEntityMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

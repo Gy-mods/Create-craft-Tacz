@@ -1,0 +1,24 @@
+{
+  "item.create_craft_tacz.gunsmith_filter": "Fegyverműves-szűrő",
+  "item.create_craft_tacz.gunsmith_filter.tooltip.summary": "Már benne van a TaCZ és a fegyvercsomagjaid _összes fegyvere, kiegészítője és lőszere_. Használható a Create gépeinek _szűrőhelyein_.",
+  "item.create_craft_tacz.gunsmith_filter.tooltip.condition1": "Jobb kattintásra",
+  "item.create_craft_tacz.gunsmith_filter.tooltip.behaviour1": "Megnyitja a _beállító felületet_. Kattints egy tárgyra a _be-_ (zöld) vagy _kikapcsolásához_ (piros).",
+  "item.create_craft_tacz.gunsmith_filter.tooltip.condition2": "Egy teknő szűrőhelyén",
+  "item.create_craft_tacz.gunsmith_filter.tooltip.behaviour2": "A _fűtött keverőgép_ a bekapcsolt _lőszert_ készíti el.",
+  "item.create_craft_tacz.gunsmith_filter.tooltip.condition3": "Lerakaton, egy lehelyező alatt",
+  "item.create_craft_tacz.gunsmith_filter.tooltip.behaviour3": "Ha pontosan _egy fegyver vagy kiegészítő_ van bekapcsolva, a lehelyező megépíti a _hozzávalóiból_. A szűrő a lerakaton marad.",
+
+  "create_craft_tacz.gui.search": "Keresés...",
+  "create_craft_tacz.gui.enabled": "Bekapcsolva",
+  "create_craft_tacz.gui.disabled": "Kikapcsolva",
+  "create_craft_tacz.gui.category.all": "Minden",
+  "create_craft_tacz.gui.category.guns": "Fegyverek",
+  "create_craft_tacz.gui.category.attachments": "Kiegészítők",
+  "create_craft_tacz.gui.category.ammo": "Lőszerek",
+
+  "create_craft_tacz.assembly.parts": "Hozzávalók a lehelyezőnek:",
+  "create_craft_tacz.assembly.building": "Készül: %s",
+
+  "create_craft_tacz.recipe.ammo_mixing": "Lőszerkeverés",
+  "create_craft_tacz.recipe.gunsmith_assembly": "Fegyverműves-összeszerelés"
+}

@@ -1,0 +1,11 @@
+{
+  "parent": "tacz:item/ammo_box/creative_ammo_box_open",
+  "overrides": [
+    {
+      "predicate": {
+        "create_craft_tacz:configured": 1
+      },
+      "model": "tacz:item/ammo_box/creative_ammo_box_close"
+    }
+  ]
+}
