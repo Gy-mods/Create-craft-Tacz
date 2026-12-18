@@ -71,7 +71,7 @@ final class FallbackRecipes {
             case STOCK -> List.of(of(15, Tags.Items.INGOTS_IRON), of(5, Tags.Items.LEATHERS));
             case GRIP -> List.of(of(10, Tags.Items.INGOTS_IRON), of(4, Tags.Items.LEATHERS));
             case LASER -> List.of(of(10, Tags.Items.INGOTS_IRON), of(4, Tags.Items.DUSTS_REDSTONE));
-            case EXTENDED_MAG, NONE -> List.of(of(16, Tags.Items.INGOTS_IRON), of(8, Tags.Items.INGOTS_GOLD));
+            default -> List.of(of(16, Tags.Items.INGOTS_IRON), of(8, Tags.Items.INGOTS_GOLD));
         };
     }
 

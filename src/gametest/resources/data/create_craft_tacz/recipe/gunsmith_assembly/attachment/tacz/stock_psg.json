@@ -1,19 +1,11 @@
 {
   "type": "create_craft_tacz:gunsmith_assembly",
   "ingredients": [
-    {
-      "ingredient": {
-        "item": "minecraft:stick"
-      },
-      "count": 70
-    }
+    { "ingredient": { "tag": "c:ingots/iron" }, "count": 20 },
+    { "ingredient": { "item": "create:precision_mechanism" }, "count": 1 }
   ],
   "result": {
     "id": "tacz:attachment",
-    "components": {
-      "minecraft:custom_data": {
-        "AttachmentId": "tacz:stock_psg"
-      }
-    }
+    "components": { "minecraft:custom_data": { "AttachmentId": "tacz:stock_psg" } }
   }
 }

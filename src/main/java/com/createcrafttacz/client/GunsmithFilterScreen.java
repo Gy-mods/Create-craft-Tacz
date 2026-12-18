@@ -27,6 +27,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Comparator;
 import java.util.EnumMap;
 import java.util.List;
@@ -168,15 +169,11 @@ public class GunsmithFilterScreen extends AbstractFilterScreen<GunsmithFilterMen
     }
 
     private void updateShownTiles() {
-        List<Tile> shown = new ArrayList<>();
         String[] words = search.toLowerCase(Locale.ROOT).trim().split("\\s+");
-        for (Tile tile : tiles) {
-            if ((category.kind == null || tile.entry.kind() == category.kind)
-                    && List.of(words).stream().allMatch(tile.searchText::contains)) {
-                shown.add(tile);
-            }
-        }
-        shownTiles = shown;
+        shownTiles = tiles.stream()
+                .filter(tile -> category.kind == null || tile.entry.kind() == category.kind)
+                .filter(tile -> Arrays.stream(words).allMatch(tile.searchText::contains))
+                .toList();
         scroll = 0;
         categoryButtons.forEach((tab, button) -> button.green = tab == category);
     }
@@ -287,6 +284,7 @@ public class GunsmithFilterScreen extends AbstractFilterScreen<GunsmithFilterMen
     }
 
     private void renderTiles(GuiGraphics graphics, int mouseX, int mouseY) {
+        int hovered = indexAt(mouseX, mouseY);
         int first = scrolledRows() * COLUMNS;
         for (int index = first; index < Math.min(shownTiles.size(), first + rows * COLUMNS); index++) {
             Tile tile = shownTiles.get(index);
@@ -294,7 +292,7 @@ public class GunsmithFilterScreen extends AbstractFilterScreen<GunsmithFilterMen
             int y = gridTop() + (index - first) / COLUMNS * SLOT;
             graphics.renderItem(tile.stack, x + 1, y + 1);
             graphics.renderOutline(x, y, SLOT, SLOT, menu.isEnabled(tile.entry) ? GREEN : RED);
-            if (index == indexAt(mouseX, mouseY)) {
+            if (index == hovered) {
                 renderSlotHighlight(graphics, x + 1, y + 1, 0);
             }
         }

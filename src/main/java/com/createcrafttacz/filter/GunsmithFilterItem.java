@@ -6,7 +6,6 @@ import com.createcrafttacz.assembly.GunsmithAssembly;
 import com.createcrafttacz.tacz.TaczEntry;
 import com.createcrafttacz.tacz.TaczKind;
 import com.simibubi.create.AllDataComponents;
-import com.simibubi.create.AllKeys;
 import com.simibubi.create.content.logistics.filter.FilterItem;
 import com.simibubi.create.content.logistics.filter.FilterItemStack;
 import com.simibubi.create.foundation.utility.CreateLang;
@@ -68,7 +67,7 @@ public class GunsmithFilterItem extends FilterItem {
     @Override
     public void appendHoverText(ItemStack filter, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
         super.appendHoverText(filter, context, tooltip, flag);
-        if (!AllKeys.shiftDown() && context.level() != null) {
+        if (!flag.hasShiftDown() && context.level() != null) {
             List<Component> parts = GunsmithAssembly.describeParts(context.level(), filter);
             if (!parts.isEmpty()) {
                 tooltip.add(CommonComponents.EMPTY);

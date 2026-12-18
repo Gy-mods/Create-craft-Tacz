@@ -1,0 +1,12 @@
+{
+  "type": "tacz:gun_smith_table_crafting",
+  "materials": [
+    "this is not a material"
+  ],
+  "result": {
+    "type": "ammo",
+    "id": [
+      "nor is this an id"
+    ]
+  }
+}

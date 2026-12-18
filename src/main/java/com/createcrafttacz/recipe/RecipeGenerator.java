@@ -48,7 +48,8 @@ import java.util.stream.Stream;
  */
 @EventBusSubscriber(modid = CreateCraftTacz.MOD_ID)
 public final class RecipeGenerator {
-    private record Source(ResourceLocation id, List<SizedIngredient> ingredients, ItemStack result) {
+    /** @param old whether this comes from a 1.20.1 file instead of a recipe the game has loaded */
+    private record Source(ResourceLocation id, List<SizedIngredient> ingredients, ItemStack result, boolean old) {
     }
 
     @Nullable
@@ -95,7 +96,7 @@ public final class RecipeGenerator {
             if (usable.isEmpty()) {
                 FallbackRecipes.Cost cost = fallbacks.costOf(entry);
                 ItemStack result = entry.createStack(registries).copyWithCount(cost.resultCount());
-                usable = List.of(new Source(entry.id(), cost.ingredients(), result));
+                usable = List.of(new Source(entry.id(), cost.ingredients(), result, false));
                 withoutRecipe.add(entry);
             }
             if (entry.kind() == TaczKind.AMMO) {
@@ -139,7 +140,7 @@ public final class RecipeGenerator {
 
     private static Stream<Source> loadedSources(RecipeManager manager) {
         return manager.getAllRecipesFor(ModRecipe.GUN_SMITH_TABLE_CRAFTING.get()).stream()
-                .map(holder -> source(holder.id(), holder.value()));
+                .map(holder -> source(holder.id(), holder.value(), false));
     }
 
     private static Stream<Source> oldSources(Map<ResourceLocation, JsonObject> files, HolderLookup.Provider registries) {
@@ -151,20 +152,21 @@ public final class RecipeGenerator {
                     GunSmithTableRecipe recipe = GunSmithTableRecipe.CODEC.codec().parse(ops, converted)
                             .getOrThrow(JsonParseException::new);
                     recipe.init(registries);
-                    sources.accept(source(file.getKey(), recipe));
+                    sources.accept(source(file.getKey(), recipe, true));
                 }
-            } catch (JsonParseException e) {
+            } catch (RuntimeException e) {
+                // Whatever is wrong with a gun pack, it must not keep the world from loading
                 CreateCraftTacz.LOGGER.warn("Cannot use gun pack recipe {}: {}", file.getKey(), e.getMessage());
             }
         });
     }
 
-    private static Source source(ResourceLocation id, GunSmithTableRecipe recipe) {
+    private static Source source(ResourceLocation id, GunSmithTableRecipe recipe, boolean old) {
         List<SizedIngredient> ingredients = new ArrayList<>();
         for (GunSmithTableIngredient input : recipe.getInputs()) {
             ingredients.add(new SizedIngredient(input.getIngredient(), Math.max(1, input.getCount())));
         }
-        return new Source(id, ingredients, recipe.getOutput());
+        return new Source(id, ingredients, recipe.getOutput(), old);
     }
 
     /**
@@ -177,10 +179,14 @@ public final class RecipeGenerator {
                         && Stream.of(ingredient.ingredient().getItems()).noneMatch(item -> entry.equals(TaczEntry.of(item))));
     }
 
-    /** Prefers the recipe of the item's own gun pack, and there the file that is named like the item. */
+    /**
+     * Prefers recipes the game has loaded, so that a data pack can replace those of an old gun pack. After that the
+     * recipes of the item's own gun pack, and there the file that is named like the item.
+     */
     private static Comparator<Source> bestFirst(TaczEntry entry) {
         return Comparator
-                .<Source, Boolean>comparing(source -> !source.id.getNamespace().equals(entry.id().getNamespace()))
+                .comparing(Source::old)
+                .thenComparing(source -> !source.id.getNamespace().equals(entry.id().getNamespace()))
                 .thenComparing(source -> !("/" + source.id.getPath()).endsWith("/" + entry.id().getPath()))
                 .thenComparing(Source::id);
     }

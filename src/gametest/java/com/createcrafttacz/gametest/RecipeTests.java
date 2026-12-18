@@ -8,6 +8,7 @@ import com.createcrafttacz.recipe.GunsmithAssemblyRecipe;
 import com.createcrafttacz.tacz.TaczCatalog;
 import com.createcrafttacz.tacz.TaczEntry;
 import com.createcrafttacz.tacz.TaczKind;
+import com.simibubi.create.AllItems;
 import io.netty.buffer.Unpooled;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -92,15 +93,20 @@ public final class RecipeTests {
         helper.succeed();
     }
 
-    /** Pack makers can replace a generated recipe with their own file (see the test resources). */
+    /** Pack makers can replace a generated recipe with their own file. The stock uses the example of the README. */
     @GameTest(template = "empty")
     public static void dataPacksCanReplaceRecipes(GameTestHelper helper) {
         GunsmithAssemblyRecipe stock = (GunsmithAssemblyRecipe) recipe(helper,
                 GunsmithAssemblyRecipe.idFor(Machines.attachment("tacz:stock_psg")));
-        helper.assertValueEqual(needed(stock.ingredients(), Items.STICK), 70, "sticks for the stock");
+        helper.assertValueEqual(needed(stock.ingredients(), Items.IRON_INGOT), 20, "iron ingots for the stock");
+        helper.assertValueEqual(needed(stock.ingredients(), AllItems.PRECISION_MECHANISM.get()), 1, "mechanisms for the stock");
         Recipe<?> ammo = recipe(helper, AmmoMixingRecipe.idFor(Machines.ammo("testpack:custom_recipe")));
         helper.assertTrue(ammo.getIngredients().stream()
                 .anyMatch(ingredient -> ingredient.test(new ItemStack(Items.FLINT))), "flint for the ammo");
+        // A new gunsmith table recipe comes before the one of the old gun pack
+        Recipe<?> newer = recipe(helper, AmmoMixingRecipe.idFor(Machines.ammo("testpack:both_formats")));
+        helper.assertTrue(newer.getIngredients().stream()
+                .allMatch(ingredient -> ingredient.test(new ItemStack(Items.EMERALD))), "emeralds for the ammo");
         helper.succeed();
     }
 
