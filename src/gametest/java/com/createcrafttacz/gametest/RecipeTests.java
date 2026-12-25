@@ -149,7 +149,7 @@ public final class RecipeTests {
                 RecipeHolder.STREAM_CODEC.encode(buffer, recipe);
                 Recipe<?> received = RecipeHolder.STREAM_CODEC.decode(buffer).value();
                 helper.assertTrue(received.getClass() == recipe.value().getClass() && buffer.readableBytes() == 0
-                        && received.getIngredients().size() == recipe.value().getIngredients().size()
+                        && items(received).equals(items(recipe.value()))
                         && ItemStack.matches(received.getResultItem(helper.getLevel().registryAccess()),
                         recipe.value().getResultItem(helper.getLevel().registryAccess())), recipe.id() + " changed on the way");
                 checked++;
@@ -157,6 +157,12 @@ public final class RecipeTests {
         }
         helper.assertTrue(checked > 100, "only " + checked + " recipes");
         helper.succeed();
+    }
+
+    /** What can be used for each ingredient, with the alternatives. */
+    private static List<List<String>> items(Recipe<?> recipe) {
+        return recipe.getIngredients().stream().map(ingredient -> Arrays.stream(ingredient.getItems())
+                .map(item -> item + " " + item.getComponentsPatch()).toList()).toList();
     }
 
     private static Recipe<?> recipe(GameTestHelper helper, ResourceLocation id) {
