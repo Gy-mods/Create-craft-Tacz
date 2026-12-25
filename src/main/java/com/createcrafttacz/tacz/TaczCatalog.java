@@ -11,7 +11,7 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 
-/** Lists everything TaCZ and the installed gun packs add. */
+/** Lists everything TaCZ, LesRaisins Tactical Equipments and the installed gun packs add. */
 public final class TaczCatalog {
     /** The order of TaCZ's creative tabs. Types a gun pack makes up go last. */
     private static final List<String> GUN_TYPES =
@@ -28,7 +28,7 @@ public final class TaczCatalog {
     }
 
     /**
-     * Every gun, attachment and ammo a player can get, sorted like TaCZ's creative tabs. Parts that TaCZ hides from its
+     * Everything a player can get, sorted like TaCZ's creative tabs. Parts that TaCZ hides from its
      * own tabs (the sights and stocks that are fixed to a gun) are left out.
      */
     public static List<TaczEntry> entries() {
@@ -46,6 +46,9 @@ public final class TaczCatalog {
         }
         TimelessAPI.getAllCommonAmmoIndex().forEach(ammo ->
                 found.add(new Sortable(new TaczEntry(TaczKind.AMMO, ammo.getKey()), 0, ammo.getValue().getSort())));
+        if (TaczEntry.LR_TACTICAL) {
+            LrTactical.forEach((entry, sort) -> found.add(new Sortable(entry, 0, sort)));
+        }
         return found.stream().sorted(ORDER).map(Sortable::entry).toList();
     }
 

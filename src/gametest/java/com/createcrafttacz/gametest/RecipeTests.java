@@ -2,9 +2,13 @@ package com.createcrafttacz.gametest;
 
 import com.createcrafttacz.CreateCraftTacz;
 import com.createcrafttacz.Registration;
+import com.createcrafttacz.cost.BasinBatch;
+import com.createcrafttacz.cost.Cost;
+import com.createcrafttacz.cost.Material;
+import com.createcrafttacz.cost.Part;
 import com.createcrafttacz.recipe.AmmoMixingRecipe;
-import com.createcrafttacz.recipe.BasinBatch;
 import com.createcrafttacz.recipe.GunsmithAssemblyRecipe;
+import com.createcrafttacz.recipe.RecipeGenerator;
 import com.createcrafttacz.tacz.TaczCatalog;
 import com.createcrafttacz.tacz.TaczEntry;
 import com.createcrafttacz.tacz.TaczKind;
@@ -46,8 +50,7 @@ public final class RecipeTests {
         List<String> problems = new ArrayList<>();
         List<TaczEntry> entries = TaczCatalog.entries();
         for (TaczEntry entry : entries) {
-            ResourceLocation id = entry.kind() == TaczKind.AMMO ? AmmoMixingRecipe.idFor(entry) : GunsmithAssemblyRecipe.idFor(entry);
-            Recipe<?> recipe = recipes.byKey(id).map(RecipeHolder::value).orElse(null);
+            Recipe<?> recipe = recipes.byKey(RecipeGenerator.idFor(entry)).map(RecipeHolder::value).orElse(null);
             if (recipe == null) {
                 problems.add(entry + " has no recipe");
             } else if (!entry.equals(TaczEntry.of(recipe.getResultItem(helper.getLevel().registryAccess())))) {
@@ -113,13 +116,13 @@ public final class RecipeTests {
     @GameTest(template = "empty")
     public static void batchesFitIntoABasin(GameTestHelper helper) {
         // Fits as it is
-        assertBatch(helper, BasinBatch.fit(sized(15, 6, 18), 18, 60), 18, 15, 6, 18);
+        assertBatch(helper, BasinBatch.fit(cost(18, 15, 6, 18), 60), 18, 15, 6, 18);
         // 100 finished rounds do not fit on one stack: exactly half
-        assertBatch(helper, BasinBatch.fit(sized(10, 2), 100, 60), 50, 5, 1);
+        assertBatch(helper, BasinBatch.fit(cost(100, 10, 2), 60), 50, 5, 1);
         // 110 ingots do not fit: half, with the single blaze rod rounded up
-        assertBatch(helper, BasinBatch.fit(sized(110, 20, 12, 1), 24, 60), 12, 55, 10, 6, 1);
+        assertBatch(helper, BasinBatch.fit(cost(24, 110, 20, 12, 1), 60), 12, 55, 10, 6, 1);
         // Nothing left to divide: the cost is capped
-        assertBatch(helper, BasinBatch.fit(sized(100), 1, 60), 1, 64);
+        assertBatch(helper, BasinBatch.fit(cost(1, 100), 60), 1, 64);
         helper.succeed();
     }
 
@@ -167,13 +170,13 @@ public final class RecipeTests {
                 .mapToInt(SizedIngredient::count).sum();
     }
 
-    private static List<SizedIngredient> sized(int... counts) {
-        return Arrays.stream(counts).mapToObj(count -> SizedIngredient.of(Items.IRON_INGOT, count)).toList();
+    private static Cost cost(int makes, int... counts) {
+        Material iron = new Material("iron_ingot", Ingredient.of(Items.IRON_INGOT));
+        return new Cost(Arrays.stream(counts).mapToObj(count -> new Part(count, List.of(iron))).toList(), makes);
     }
 
-    private static void assertBatch(GameTestHelper helper, BasinBatch batch, int result, int... counts) {
-        helper.assertValueEqual(batch.resultCount(), result, "ammo per batch");
-        helper.assertValueEqual(batch.ingredients().stream().map(SizedIngredient::count).toList(),
-                Arrays.stream(counts).boxed().toList(), "ingredients per batch");
+    private static void assertBatch(GameTestHelper helper, Cost batch, int makes, int... counts) {
+        helper.assertValueEqual(batch.makes(), makes, "ammo per batch");
+        helper.assertValueEqual(batch.parts().stream().map(Part::count).toList(), Arrays.stream(counts).boxed().toList(), "ingredients per batch");
     }
 }

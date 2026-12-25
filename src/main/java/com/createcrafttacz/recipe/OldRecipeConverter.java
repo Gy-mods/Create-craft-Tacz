@@ -1,12 +1,10 @@
 package com.createcrafttacz.recipe;
 
+import com.createcrafttacz.tacz.TaczEntry;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
-import com.tacz.guns.api.item.IAmmo;
-import com.tacz.guns.api.item.IAttachment;
-import com.tacz.guns.api.item.IGun;
 import com.tacz.guns.resource.convert.PackConversionRules;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
@@ -99,7 +97,7 @@ final class OldRecipeConverter {
         }
         ResourceLocation id = ResourceLocation.tryParse(GsonHelper.getAsString(json, "item", ""));
         Item item = id == null ? Items.AIR : BuiltInRegistries.ITEM.get(id);
-        return item instanceof IGun || item instanceof IAttachment || item instanceof IAmmo;
+        return TaczEntry.isTaczItem(item);
     }
 
     private static JsonObject craftingTableResult(JsonObject old) {

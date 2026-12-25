@@ -4,7 +4,6 @@ import com.createcrafttacz.Registration;
 import com.createcrafttacz.assembly.AssemblyProgress;
 import com.createcrafttacz.assembly.GunsmithAssembly;
 import com.createcrafttacz.tacz.TaczEntry;
-import com.createcrafttacz.tacz.TaczKind;
 import com.simibubi.create.AllDataComponents;
 import com.simibubi.create.content.logistics.filter.FilterItem;
 import com.simibubi.create.content.logistics.filter.FilterItemStack;
@@ -52,8 +51,8 @@ public class GunsmithFilterItem extends FilterItem {
     }
 
     /**
-     * The gun or attachment that this filter builds on a depot. That only works while it is the one and only thing
-     * enabled on an allow-list, so this is null for every other filter (and for every other item).
+     * The gun or attachment (or anything else but ammo) that this filter builds on a depot. That only works while it is the
+     * one and only thing enabled on an allow-list, so this is null for every other filter (and for every other item).
      */
     @Nullable
     public static TaczEntry blueprint(ItemStack filter) {
@@ -61,7 +60,7 @@ public class GunsmithFilterItem extends FilterItem {
             return null;
         }
         List<TaczEntry> enabled = enabledEntries(filter);
-        return enabled.size() == 1 && enabled.getFirst().kind() != TaczKind.AMMO ? enabled.getFirst() : null;
+        return enabled.size() == 1 && !enabled.getFirst().kind().isMixed() ? enabled.getFirst() : null;
     }
 
     @Override

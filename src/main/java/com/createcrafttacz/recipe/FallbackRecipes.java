@@ -1,5 +1,7 @@
 package com.createcrafttacz.recipe;
 
+import com.createcrafttacz.cost.Cost;
+import com.createcrafttacz.cost.MaterialNames;
 import com.createcrafttacz.tacz.TaczEntry;
 import com.tacz.guns.api.TimelessAPI;
 import com.tacz.guns.api.item.attachment.AttachmentType;
@@ -22,13 +24,12 @@ import java.util.Map;
  * for the same kind of weapon or attachment.
  */
 final class FallbackRecipes {
-    record Cost(List<SizedIngredient> ingredients, int resultCount) {
-    }
-
+    private final MaterialNames names;
     private final Map<ResourceLocation, String> gunTypeByAmmo = new HashMap<>();
 
     /** Looks up which type of gun shoots which ammo. Ammo that several types share follows the type with the most guns. */
-    FallbackRecipes() {
+    FallbackRecipes(MaterialNames names) {
+        this.names = names;
         Map<ResourceLocation, Map<String, Integer>> users = new HashMap<>();
         for (Map.Entry<ResourceLocation, CommonGunIndex> gun : TimelessAPI.getAllCommonGunIndex()) {
             users.computeIfAbsent(gun.getValue().getGunData().getAmmoId(), ammo -> new HashMap<>())
@@ -41,9 +42,12 @@ final class FallbackRecipes {
 
     Cost costOf(TaczEntry entry) {
         return switch (entry.kind()) {
-            case GUN -> new Cost(gun(TimelessAPI.getCommonGunIndex(entry.id()).orElseThrow().getType()), 1);
-            case ATTACHMENT -> new Cost(attachment(TimelessAPI.getCommonAttachmentIndex(entry.id()).orElseThrow().getType()), 1);
+            case GUN -> names.cost(gun(TimelessAPI.getCommonGunIndex(entry.id()).orElseThrow().getType()), 1);
+            case ATTACHMENT -> names.cost(attachment(TimelessAPI.getCommonAttachmentIndex(entry.id()).orElseThrow().getType()), 1);
             case AMMO -> ammo(gunTypeByAmmo.getOrDefault(entry.id(), ""));
+            case MELEE -> names.cost(List.of(of(8, Tags.Items.INGOTS_IRON), of(2, Tags.Items.LEATHERS), of(1, ItemTags.LOGS)), 1);
+            case THROWABLE -> names.cost(List.of(of(3, Tags.Items.INGOTS_IRON), of(6, Tags.Items.GUNPOWDERS), of(1, Tags.Items.GEMS_QUARTZ)), 1);
+            case CONSUMABLE -> names.cost(List.of(of(1, Tags.Items.LEATHERS), of(2, Tags.Items.STRINGS), of(1, Tags.Items.DUSTS_REDSTONE)), 1);
         };
     }
 
@@ -75,16 +79,16 @@ final class FallbackRecipes {
         };
     }
 
-    private static Cost ammo(String gunType) {
+    private Cost ammo(String gunType) {
         return switch (gunType) {
-            case "pistol", "smg" -> new Cost(List.of(of(10, Tags.Items.INGOTS_COPPER), of(2, Tags.Items.GUNPOWDERS)), 45);
-            case "shotgun" -> new Cost(List.of(of(15, Tags.Items.INGOTS_COPPER), of(6, Tags.Items.GUNPOWDERS),
+            case "pistol", "smg" -> names.cost(List.of(of(10, Tags.Items.INGOTS_COPPER), of(2, Tags.Items.GUNPOWDERS)), 45);
+            case "shotgun" -> names.cost(List.of(of(15, Tags.Items.INGOTS_COPPER), of(6, Tags.Items.GUNPOWDERS),
                     of(18, Tags.Items.NUGGETS_IRON)), 18);
-            case "sniper" -> new Cost(List.of(of(25, Tags.Items.INGOTS_COPPER), of(8, Tags.Items.GUNPOWDERS),
+            case "sniper" -> names.cost(List.of(of(25, Tags.Items.INGOTS_COPPER), of(8, Tags.Items.GUNPOWDERS),
                     of(4, Tags.Items.GEMS_LAPIS)), 18);
-            case "rpg" -> new Cost(List.of(of(3, Tags.Items.INGOTS_IRON), of(30, Tags.Items.INGOTS_COPPER),
+            case "rpg" -> names.cost(List.of(of(3, Tags.Items.INGOTS_IRON), of(30, Tags.Items.INGOTS_COPPER),
                     of(12, Tags.Items.GUNPOWDERS)), 3);
-            default -> new Cost(List.of(of(15, Tags.Items.INGOTS_COPPER), of(3, Tags.Items.GUNPOWDERS)), 45);
+            default -> names.cost(List.of(of(15, Tags.Items.INGOTS_COPPER), of(3, Tags.Items.GUNPOWDERS)), 45);
         };
     }
 

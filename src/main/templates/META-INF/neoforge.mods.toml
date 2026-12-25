@@ -14,6 +14,10 @@ description = '''${mod_description}'''
 [[mixins]]
 config = "${mod_id}.mixins.json"
 
+[[mixins]]
+config = "${mod_id}.dndesires.mixins.json"
+requiredMods = ["dndesires"]
+
 [[dependencies."${mod_id}"]]
 modId = "neoforge"
 type = "required"
@@ -39,6 +43,13 @@ side = "BOTH"
 modId = "tacz"
 type = "required"
 versionRange = "[1.2.0,)"
+ordering = "AFTER"
+side = "BOTH"
+
+[[dependencies."${mod_id}"]]
+modId = "lrtactical"
+type = "optional"
+versionRange = "[0.4,)"
 ordering = "AFTER"
 side = "BOTH"
 

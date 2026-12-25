@@ -15,9 +15,13 @@
   "create_craft_tacz.gui.category.guns": "Fegyverek",
   "create_craft_tacz.gui.category.attachments": "Kiegészítők",
   "create_craft_tacz.gui.category.ammo": "Lőszerek",
+  "create_craft_tacz.gui.category.equipment": "Közelharci fegyverek, dobható eszközök és gyógyszerek",
 
   "create_craft_tacz.assembly.parts": "Hozzávalók a lehelyezőnek:",
   "create_craft_tacz.assembly.building": "Készül: %s",
+
+  "create_craft_tacz.config.problems": "[Create: craft Tacz] Hibák a beállításfájlokban: %s",
+  "create_craft_tacz.config.more_problems": "...és még %s. A naplóban mind benne van, a fájlokban pedig PROBLEM jelöli őket.",
 
   "create_craft_tacz.recipe.ammo_mixing": "Lőszerkeverés",
   "create_craft_tacz.recipe.gunsmith_assembly": "Fegyverműves-összeszerelés"

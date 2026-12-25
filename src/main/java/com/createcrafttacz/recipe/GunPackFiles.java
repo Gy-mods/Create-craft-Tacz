@@ -1,6 +1,7 @@
 package com.createcrafttacz.recipe;
 
 import com.createcrafttacz.CreateCraftTacz;
+import com.createcrafttacz.tacz.InGameNames;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
 import com.google.gson.JsonParser;
@@ -9,10 +10,12 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.SimplePreparableReloadListener;
 import net.minecraft.util.profiling.ProfilerFiller;
+import org.jetbrains.annotations.Nullable;
 
 import java.io.IOException;
 import java.io.Reader;
 import java.util.Map;
+import java.util.Objects;
 import java.util.TreeMap;
 
 /**
@@ -20,18 +23,36 @@ import java.util.TreeMap;
  * {@code data/<pack>/recipes}, but Minecraft 1.21.1 only looks in {@code data/<pack>/recipe}, so on 1.21.1 those guns,
  * attachments and ammo have no recipe at all.
  */
-final class GunPackRecipeFiles extends SimplePreparableReloadListener<Map<ResourceLocation, JsonObject>> {
+final class GunPackFiles extends SimplePreparableReloadListener<GunPackFiles.Content> {
     private static final FileToIdConverter OLD_FOLDER = FileToIdConverter.json("recipes");
     private static final FileToIdConverter CURRENT_FOLDER = FileToIdConverter.json("recipe");
 
-    private Map<ResourceLocation, JsonObject> files = Map.of();
+    /**
+     * @param oldRecipes what is in the old recipe files
+     * @param names      the names of the gun packs and the things in them
+     */
+    record Content(Map<ResourceLocation, JsonObject> oldRecipes, InGameNames names) {
+    }
 
-    Map<ResourceLocation, JsonObject> files() {
-        return files;
+    @Nullable
+    private Content content;
+
+    /** Only there after the data packs have loaded. */
+    Content content() {
+        return Objects.requireNonNull(content);
     }
 
     @Override
-    protected Map<ResourceLocation, JsonObject> prepare(ResourceManager resources, ProfilerFiller profiler) {
+    protected Content prepare(ResourceManager resources, ProfilerFiller profiler) {
+        return new Content(oldRecipes(resources), new InGameNames(resources));
+    }
+
+    @Override
+    protected void apply(Content content, ResourceManager resources, ProfilerFiller profiler) {
+        this.content = content;
+    }
+
+    private static Map<ResourceLocation, JsonObject> oldRecipes(ResourceManager resources) {
         Map<ResourceLocation, JsonObject> found = new TreeMap<>();
         OLD_FOLDER.listMatchingResources(resources).forEach((file, resource) -> {
             ResourceLocation id = OLD_FOLDER.fileToId(file);
@@ -47,10 +68,5 @@ final class GunPackRecipeFiles extends SimplePreparableReloadListener<Map<Resour
             }
         });
         return found;
-    }
-
-    @Override
-    protected void apply(Map<ResourceLocation, JsonObject> found, ResourceManager resources, ProfilerFiller profiler) {
-        files = found;
     }
 }

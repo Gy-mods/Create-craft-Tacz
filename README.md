@@ -1,10 +1,13 @@
 # Create: craft Tacz
 
 Craft every gun, attachment and ammo of [Timeless and Classics Zero](https://modrinth.com/mod/timeless-and-classics-zero)
-with [Create](https://modrinth.com/mod/create) machines. Gun packs work too, even the ones made for Minecraft 1.20.1 that
-have lost their recipes on 1.21.1.
+with [Create](https://modrinth.com/mod/create) machines.
 
-![Ammo being mixed on the left, a deployer building an AKM on the right](docs/images/machines.jpg)
+- **Gun packs work too**, even the ones made for Minecraft 1.20.1 that have lost their recipes on 1.21.1.
+- **Use the metals of your Create world**: brass instead of gold, zinc instead of copper, lead instead of iron and more.
+- **Change every recipe** in simple text files, sorted by gun pack.
+
+![Ammo being mixed on the left, a deployer building an AKM on the right](https://raw.githubusercontent.com/Gy-mods/Create-craft-Tacz/main/docs/images/machines.jpg)
 
 ## The Gunsmith Filter
 
@@ -14,7 +17,7 @@ It is a list filter that already contains everything TaCZ and your gun packs add
 item to switch it on (green outline) or off (red outline). The normal filter settings are there as well: allow-list or
 deny-list, respect or ignore data. It works in the filter slot of every Create block.
 
-<img src="docs/images/filter-gui.png" alt="The Gunsmith Filter screen" width="420">
+<img src="https://raw.githubusercontent.com/Gy-mods/Create-craft-Tacz/main/docs/images/filter-gui.png" alt="The Gunsmith Filter screen" width="420">
 
 ## Making ammo
 
@@ -46,7 +49,76 @@ Gunsmith Filter), and so does the tooltip of a filter with one gun or attachment
 - Recipes too big for a Basin are divided. For example, .50 BMG needs 110 copper ingots, so it is made in halves.
 - Items without any recipe in their gun pack get a standard cost for their type of weapon.
 
-### Changing a recipe
+### Alternatives
+
+These materials can replace the vanilla ones. You can also mix them, for example 30 iron ingots and 8 lead ingots for an
+AKM that needs 38.
+
+| Vanilla | Alternative | From |
+|---|---|---|
+| Copper | Zinc | Create |
+| Gold | Brass | Create |
+| Iron | Lead | [Create Nuclear](https://modrinth.com/mod/createnuclear) |
+| Lapis Lazuli | Thorium Dust | Create Nuclear |
+| Nether Quartz | Nitrate | Create Nuclear |
+| Blaze Rod | Uranium Powder | Create Nuclear |
+| Diamond | Platinum | [Create Propulsion: Simulated](https://modrinth.com/mod/create-propulsion-simulated) |
+
+![The tooltip of a filter for the AKM: 38 iron or lead ingots, 6 lapis lazuli or thorium dust, 10 logs](https://raw.githubusercontent.com/Gy-mods/Create-craft-Tacz/main/docs/images/alternatives.png)
+
+You can remove these or add your own, see below.
+
+## Changing the recipes
+
+When a world loads, the mod reads the recipes of all your gun packs and writes them into `config/create_craft_tacz`. Open
+the files with any text editor, save your changes and type `/reload` in the game.
+
+If there is a mistake in a file, the chat tells you the line (on a server only operators see this), and the file explains
+the problem right next to it. In multiplayer only the files on the server count.
+
+### One material everywhere: `materials.toml`
+
+This file has a line for every material in all of your gun packs. Write other items behind it and they can be used too.
+A `-1` removes the original:
+
+```toml
+# iron or lead or zinc
+iron_ingot = "createnuclear:lead_ingot, create:zinc_ingot"
+
+# only brass, no gold
+gold_ingot = "create:brass_ingot, -1"
+
+# not needed any more
+leather = "-1"
+```
+
+Item tags like `#c:ingots/lead` work as well.
+
+### One single recipe: the folder `allrecipes`
+
+Here every gun pack has its own file with all of its recipes. The first line of each file says which gun pack it is.
+
+```toml
+[gun.ak47]  ## AKM
+"38 iron_ingot" = "createnuclear:lead_ingot"
+"6 lapis_lazuli" = "createnuclear:thorium_dust"
+"10 #minecraft:logs" = ""
+
+[ammo.9mm]  ## 9mm Bullet
+makes = 50
+"10 copper_ingot" = "create:zinc_ingot"
+"2 gunpowder" = ""
+```
+
+- Change the numbers, the materials or the alternatives behind them, and add or delete lines as you like.
+- To get the original recipe back, delete the recipe together with its name.
+- To switch a recipe off, delete only the lines below its name.
+
+A recipe you have changed stays that way. All the others follow their gun pack and `materials.toml`.
+
+The files only change the Create recipes. TaCZ's own gunsmith table stays as it is.
+
+### With a data pack
 
 This mod follows the gunsmith table, so changing a `tacz:gun_smith_table_crafting` recipe in a data pack changes the Create
 recipe too. To change only the Create recipe, add your own file, for example
@@ -71,7 +143,15 @@ normal `create:mixing` recipe but with the type `create_craft_tacz:ammo_mixing`.
 
 ## Requirements
 
-Minecraft 1.21.1 with NeoForge 21.1.219 or newer, Create 6.0.10 or newer, and TaCZ 1.2.0 or newer. JEI is optional.
+Minecraft 1.21.1 with NeoForge 21.1.219 or newer, Create 6.0.10 or newer, and TaCZ 1.2.0 or newer.
+
+These mods are optional:
+
+- [JEI](https://modrinth.com/mod/jei) shows all recipes.
+- [LesRaisins Tactical Equipments](https://modrinth.com/mod/lr-tactical): its melee weapons, grenades and medicine, and
+  those of gun packs, are built like guns. They have their own tab in the Gunsmith Filter.
+- [Create: Dreams & Desires](https://modrinth.com/mod/create-dreams-and-desires): its Golden Mixer can make ammo too.
+- Create Nuclear and Create Propulsion: Simulated for the alternatives above.
 
 ## Building it yourself
 

@@ -12,6 +12,7 @@ import com.simibubi.create.content.kinetics.deployer.DeployerBlockEntity;
 import com.simibubi.create.content.kinetics.mechanicalArm.ArmBlockEntity;
 import com.simibubi.create.content.kinetics.mechanicalArm.ArmInteractionPoint;
 import com.simibubi.create.content.kinetics.motor.CreativeMotorBlockEntity;
+import com.simibubi.create.content.kinetics.simpleRelays.ICogWheel;
 import com.simibubi.create.content.kinetics.simpleRelays.ShaftBlock;
 import com.simibubi.create.content.logistics.depot.DepotBlockEntity;
 import com.simibubi.create.content.processing.basin.BasinBlockEntity;
@@ -26,6 +27,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.items.IItemHandler;
 import net.neoforged.neoforge.items.ItemHandlerHelper;
@@ -57,6 +59,10 @@ final class Machines {
 
     /** A basin on a blaze burner with a running mixer on top. The basin is one block above {@code base}. */
     static BasinBlockEntity mixer(GameTestHelper helper, BlockPos base, boolean heated) {
+        return mixer(helper, base, heated, AllBlocks.MECHANICAL_MIXER.getDefaultState());
+    }
+
+    static BasinBlockEntity mixer(GameTestHelper helper, BlockPos base, boolean heated, BlockState mixer) {
         helper.setBlock(base, AllBlocks.BLAZE_BURNER.getDefaultState()
                 .setValue(BlazeBurnerBlock.HEAT_LEVEL, BlazeBurnerBlock.HeatLevel.SMOULDERING));
         if (heated) {
@@ -65,9 +71,11 @@ final class Machines {
                     new ItemStack(Items.COAL_BLOCK), false, false, false);
         }
         helper.setBlock(base.above(), AllBlocks.BASIN.getDefaultState());
-        helper.setBlock(base.above(3), AllBlocks.MECHANICAL_MIXER.getDefaultState());
-        helper.setBlock(base.above(3).east(), AllBlocks.COGWHEEL.getDefaultState());
-        motor(helper, base.above(2).east(), Direction.UP, 256);
+        helper.setBlock(base.above(3), mixer);
+        // Large cogwheels, like the one of a Golden Mixer, only turn small ones that are diagonal to them
+        BlockPos cogwheel = ICogWheel.isLargeCog(mixer) ? base.above(3).east().south() : base.above(3).east();
+        helper.setBlock(cogwheel, AllBlocks.COGWHEEL.getDefaultState());
+        motor(helper, cogwheel.below(), Direction.UP, 256);
         return helper.getBlockEntity(base.above());
     }
 

@@ -1,0 +1,9 @@
+{
+  "required": false,
+  "minVersion": "0.8",
+  "package": "com.createcrafttacz.mixin.dndesires",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "GoldenMixerMixin"
+  ]
+}

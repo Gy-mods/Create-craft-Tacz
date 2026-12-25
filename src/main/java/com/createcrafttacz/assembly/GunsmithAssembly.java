@@ -7,6 +7,7 @@ import com.createcrafttacz.tacz.TaczEntry;
 import net.minecraft.ChatFormatting;
 import net.minecraft.Util;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.ComponentUtils;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.RecipeHolder;
@@ -15,6 +16,7 @@ import net.neoforged.neoforge.common.crafting.SizedIngredient;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 /** The rules for building a gun or attachment on top of a Gunsmith Filter, independent of the machine that does it. */
@@ -99,10 +101,11 @@ public final class GunsmithAssembly {
         return lines;
     }
 
-    /** Shows the items of a tag one after the other, like recipe viewers do. */
+    /** A few alternatives are listed. More of them, like the items of a tag, are shown one after the other. */
     private static Component nameOf(Ingredient ingredient) {
-        ItemStack[] items = ingredient.getItems();
-        return items.length == 0 ? Component.literal("?") : items[(int) (Util.getMillis() / 1000 % items.length)].getHoverName();
+        List<Component> names = Arrays.stream(ingredient.getItems()).map(ItemStack::getHoverName).distinct().toList();
+        return names.size() <= 3 ? ComponentUtils.formatList(names, Component.literal(" / "))
+                : names.get((int) (Util.getMillis() / 1000 % names.size()));
     }
 
     private static AssemblyProgress progress(ItemStack filter) {

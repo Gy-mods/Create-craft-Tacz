@@ -28,8 +28,10 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.items.IItemHandler;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.IntStream;
 
 /** Connects {@link GunsmithAssembly} to Create's deployers, depots and belts. */
 @EventBusSubscriber(modid = CreateCraftTacz.MOD_ID)
@@ -56,8 +58,8 @@ public final class DeployerAssembly {
         if (recipe == null || GunsmithAssembly.missing(recipe.value(), filter, held) == 0) {
             return null;
         }
-        boolean finishes = !GunsmithAssembly.press(recipe.value(), filter, held).result().isEmpty();
-        return finishes && !hasRoomForResult(deployer) ? null : recipe;
+        ItemStack result = GunsmithAssembly.press(recipe.value(), filter, held).result();
+        return result.isEmpty() || hasRoomFor(result, deployer) ? recipe : null;
     }
 
     /** Runs when the deployer's hand touches the filter, in place of Create's one-item-per-hit logic. */
@@ -73,11 +75,12 @@ public final class DeployerAssembly {
 
         TransportedItemStack filter = transported.copy();
         filter.stack = step.filter();
-        List<TransportedItemStack> results = List.of();
-        if (!step.result().isEmpty()) {
+        List<TransportedItemStack> results = new ArrayList<>();
+        // Some gun packs make several medkits at once, which do not stack
+        for (ItemStack left = step.result().copy(); !left.isEmpty(); ) {
             TransportedItemStack result = transported.copy();
-            result.stack = step.result();
-            results = List.of(result);
+            result.stack = left.split(left.getMaxStackSize());
+            results.add(result);
         }
         handler.handleProcessingOnItem(transported, TransportedResult.convertToAndLeaveHeld(results, filter));
 
@@ -130,18 +133,15 @@ public final class DeployerAssembly {
     }
 
     /** A depot keeps finished items in a small output buffer (its slots 1 to 8) and drops what does not fit. */
-    private static boolean hasRoomForResult(DeployerBlockEntity deployer) {
+    private static boolean hasRoomFor(ItemStack result, DeployerBlockEntity deployer) {
         DepotBehaviour depot = depotBelow(deployer);
         if (depot == null) {
             return true;
         }
         IItemHandler slots = depot.itemHandler;
-        for (int slot = 1; slot < slots.getSlots(); slot++) {
-            if (slots.getStackInSlot(slot).isEmpty()) {
-                return true;
-            }
-        }
-        return false;
+        long free = IntStream.range(1, slots.getSlots()).filter(slot -> slots.getStackInSlot(slot).isEmpty()).count();
+        int needed = Mth.positiveCeilDiv(result.getCount(), result.getMaxStackSize());
+        return free >= Math.min(needed, slots.getSlots() - 1);
     }
 
     @Nullable

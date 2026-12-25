@@ -95,6 +95,12 @@ dependencies {
 
     implementation "maven.modrinth:timeless-and-classics-zero:${tacz_version}"
 
+    compileOnly "maven.modrinth:lr-tactical:${lrtactical_version}"
+    // gradlew runGameTestServer -PwithoutLrTactical shows that the mod is really optional
+    if (!providers.gradleProperty('withoutLrTactical').present) {
+        runtimeOnly "maven.modrinth:lr-tactical:${lrtactical_version}"
+    }
+
     compileOnly "mezz.jei:jei-${minecraft_version}-neoforge-api:${jei_version}"
     runtimeOnly "mezz.jei:jei-${minecraft_version}-neoforge:${jei_version}"
 }

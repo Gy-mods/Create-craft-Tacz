@@ -15,9 +15,13 @@
   "create_craft_tacz.gui.category.guns": "Guns",
   "create_craft_tacz.gui.category.attachments": "Attachments",
   "create_craft_tacz.gui.category.ammo": "Ammo",
+  "create_craft_tacz.gui.category.equipment": "Melee, Throwables and Medicine",
 
   "create_craft_tacz.assembly.parts": "Ingredients for the Deployer:",
   "create_craft_tacz.assembly.building": "Building %s:",
+
+  "create_craft_tacz.config.problems": "[Create: craft Tacz] Problems in the config files: %s",
+  "create_craft_tacz.config.more_problems": "...and %s more. All of them are in the log and marked with PROBLEM in the files.",
 
   "create_craft_tacz.recipe.ammo_mixing": "Ammo Mixing",
   "create_craft_tacz.recipe.gunsmith_assembly": "Gunsmith Assembly"

@@ -24,7 +24,6 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.network.PacketDistributor;
-import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -52,8 +51,7 @@ public class GunsmithFilterScreen extends AbstractFilterScreen<GunsmithFilterMen
 
     private static final int GRID_X = 22;
     private static final int GRID_BOTTOM = 60;
-    private static final int SEARCH_X = 98;
-    private static final int SEARCH_WIDTH = 86;
+    private static final int SEARCH_END = 184;
     private static final int SCROLLBAR_X = 190;
     private static final int SCROLLBAR_WIDTH = 6;
 
@@ -64,22 +62,28 @@ public class GunsmithFilterScreen extends AbstractFilterScreen<GunsmithFilterMen
     }
 
     private enum Category {
-        ALL(null, "all"),
-        GUNS(TaczKind.GUN, "guns"),
-        ATTACHMENTS(TaczKind.ATTACHMENT, "attachments"),
-        AMMO(TaczKind.AMMO, "ammo");
+        ALL("all", TaczKind.values()),
+        GUNS("guns", TaczKind.GUN),
+        ATTACHMENTS("attachments", TaczKind.ATTACHMENT),
+        AMMO("ammo", TaczKind.AMMO),
+        EQUIPMENT("equipment", TaczKind.MELEE, TaczKind.THROWABLE, TaczKind.CONSUMABLE);
 
-        @Nullable
-        private final TaczKind kind;
         private final String name;
+        private final List<TaczKind> kinds;
 
-        Category(@Nullable TaczKind kind, String name) {
-            this.kind = kind;
+        Category(String name, TaczKind... kinds) {
             this.name = name;
+            this.kinds = List.of(kinds);
+        }
+
+        private boolean contains(Tile tile) {
+            return kinds.contains(tile.entry.kind());
         }
     }
 
     private final List<Tile> tiles;
+    /** Without the categories that nothing belongs to, because only an add-on of TaCZ has equipment. */
+    private final List<Category> categories;
     private final Map<Category, IconButton> categoryButtons = new EnumMap<>(Category.class);
     private List<Tile> shownTiles = List.of();
     private Category category = Category.ALL;
@@ -102,6 +106,7 @@ public class GunsmithFilterScreen extends AbstractFilterScreen<GunsmithFilterMen
             String searchText = (stack.getHoverName().getString() + " " + entry.id()).toLowerCase(Locale.ROOT);
             return new Tile(entry, stack, searchText);
         }).sorted(Comparator.comparing(tile -> !menu.isEnabled(tile.entry))).toList(); // What is already on comes first
+        categories = Arrays.stream(Category.values()).filter(category -> tiles.stream().anyMatch(category::contains)).toList();
     }
 
     @Override
@@ -124,9 +129,10 @@ public class GunsmithFilterScreen extends AbstractFilterScreen<GunsmithFilterMen
         handleIndicators();
 
         int toolbarY = topPos + TOOLBAR_Y;
-        for (Category tab : Category.values()) {
-            ItemStack icon = tab == Category.ALL ? menu.contentHolder : iconOf(tab);
-            IconButton button = new IconButton(leftPos + GRID_X + tab.ordinal() * SLOT, toolbarY,
+        for (Category tab : categories) {
+            ItemStack icon = tab == Category.ALL ? menu.contentHolder
+                    : tiles.stream().filter(tab::contains).findFirst().map(Tile::stack).orElse(ItemStack.EMPTY);
+            IconButton button = new IconButton(leftPos + GRID_X + categories.indexOf(tab) * SLOT, toolbarY,
                     (graphics, x, y) -> graphics.renderItem(icon, x, y));
             button.withCallback(() -> {
                 category = tab;
@@ -137,7 +143,7 @@ public class GunsmithFilterScreen extends AbstractFilterScreen<GunsmithFilterMen
             addRenderableWidget(button);
         }
 
-        searchBox = new EditBox(font, leftPos + SEARCH_X + 5, toolbarY + 5, SEARCH_WIDTH - 10, 9,
+        searchBox = new EditBox(font, leftPos + searchX() + 5, toolbarY + 5, SEARCH_END - searchX() - 10, 9,
                 Component.translatable("create_craft_tacz.gui.search"));
         searchBox.setBordered(false);
         searchBox.setTextColor(0xF3EBDE);
@@ -159,10 +165,6 @@ public class GunsmithFilterScreen extends AbstractFilterScreen<GunsmithFilterMen
         return button;
     }
 
-    private ItemStack iconOf(Category tab) {
-        return tiles.stream().filter(tile -> tile.entry.kind() == tab.kind).findFirst().map(Tile::stack).orElse(ItemStack.EMPTY);
-    }
-
     private void setMode(boolean denyList, boolean respectData) {
         menu.setMode(denyList, respectData);
         PacketDistributor.sendToServer(new FilterPackets.SetMode(denyList, respectData));
@@ -171,7 +173,7 @@ public class GunsmithFilterScreen extends AbstractFilterScreen<GunsmithFilterMen
     private void updateShownTiles() {
         String[] words = search.toLowerCase(Locale.ROOT).trim().split("\\s+");
         shownTiles = tiles.stream()
-                .filter(tile -> category.kind == null || tile.entry.kind() == category.kind)
+                .filter(category::contains)
                 .filter(tile -> Arrays.stream(words).allMatch(tile.searchText::contains))
                 .toList();
         scroll = 0;
@@ -192,6 +194,11 @@ public class GunsmithFilterScreen extends AbstractFilterScreen<GunsmithFilterMen
 
     private int gridTop() {
         return lowerPartTop() + GRID_BOTTOM - rows * SLOT;
+    }
+
+    /** The search field takes the room next to the categories. */
+    private int searchX() {
+        return GRID_X + categories.size() * SLOT + 4;
     }
 
     private int maxScroll() {
@@ -248,7 +255,7 @@ public class GunsmithFilterScreen extends AbstractFilterScreen<GunsmithFilterMen
                 .scale(4)
                 .render(graphics);
 
-        renderSearchField(graphics, leftPos + SEARCH_X, topPos + TOOLBAR_Y);
+        renderSearchField(graphics, leftPos + searchX(), topPos + TOOLBAR_Y, SEARCH_END - searchX());
         renderScrollbar(graphics);
         renderTiles(graphics, mouseX, mouseY);
     }
@@ -260,11 +267,11 @@ public class GunsmithFilterScreen extends AbstractFilterScreen<GunsmithFilterMen
     }
 
     /** The text field of Create's attribute filter, made narrower. */
-    private void renderSearchField(GuiGraphics graphics, int x, int y) {
+    private void renderSearchField(GuiGraphics graphics, int x, int y, int fieldWidth) {
         ResourceLocation texture = AllGuiTextures.ATTRIBUTE_FILTER.getLocation();
         graphics.fill(x, y, x + 1, y + SLOT - 1, 0xFF373737);
-        graphics.blit(texture, x + 1, y, 41, 125, SEARCH_WIDTH - 2, SLOT);
-        graphics.blit(texture, x + SEARCH_WIDTH - 1, y, 175, 125, 1, SLOT);
+        graphics.blit(texture, x + 1, y, 41, 125, fieldWidth - 2, SLOT);
+        graphics.blit(texture, x + fieldWidth - 1, y, 175, 125, 1, SLOT);
     }
 
     private void renderScrollbar(GuiGraphics graphics) {

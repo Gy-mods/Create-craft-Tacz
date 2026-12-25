@@ -18,6 +18,7 @@ import mezz.jei.api.registration.IRecipeCatalystRegistration;
 import mezz.jei.api.registration.IRecipeCategoryRegistration;
 import mezz.jei.api.registration.IRecipeRegistration;
 import mezz.jei.api.runtime.IClickableIngredient;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 
@@ -27,6 +28,9 @@ import java.util.Optional;
 /** Shows the generated recipes in JEI. JEI finds this class by its annotation, so nothing happens without JEI. */
 @JeiPlugin
 public class JeiIntegration implements IModPlugin {
+    /** From Create: Dreams & Desires, which may not be installed */
+    private static final ResourceLocation GOLDEN_MIXER = ResourceLocation.fromNamespaceAndPath("dndesires", "gold_mixer");
+
     private List<CreateRecipeCategory<?>> categories = List.of();
 
     @Override
@@ -65,6 +69,8 @@ public class JeiIntegration implements IModPlugin {
     @Override
     public void registerRecipeCatalysts(IRecipeCatalystRegistration registration) {
         categories.forEach(category -> category.registerCatalysts(registration));
+        BuiltInRegistries.ITEM.getOptional(GOLDEN_MIXER)
+                .ifPresent(mixer -> registration.addRecipeCatalyst(mixer, categories.getFirst().getRecipeType()));
     }
 
     /** Pressing R or U over an item in the Gunsmith Filter screen looks it up. */

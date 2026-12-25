@@ -11,6 +11,7 @@ import mezz.jei.api.recipe.IFocusGroup;
 import mezz.jei.api.recipe.RecipeIngredientRole;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.util.Mth;
 
 import java.util.List;
 
@@ -26,8 +27,12 @@ class GunsmithAssemblyCategory extends CreateRecipeCategory<GunsmithAssemblyReci
 
     @Override
     protected void setRecipe(IRecipeLayoutBuilder builder, GunsmithAssemblyRecipe recipe, IFocusGroup focuses) {
+        // The page has room for three rows with gaps, or four without. No recipe from the config can have more.
+        int rows = Mth.positiveCeilDiv(recipe.ingredients().size(), INGREDIENT_COLUMNS);
+        int rowHeight = rows > 3 ? 18 : 19;
+        int bottom = rows > 3 ? 55 : 51;
         for (int i = 0; i < recipe.ingredients().size(); i++) {
-            builder.addSlot(RecipeIngredientRole.INPUT, 4 + i % INGREDIENT_COLUMNS * 19, 51 - i / INGREDIENT_COLUMNS * 19)
+            builder.addSlot(RecipeIngredientRole.INPUT, 4 + i % INGREDIENT_COLUMNS * 19, bottom - i / INGREDIENT_COLUMNS * rowHeight)
                     .setBackground(getRenderedSlot(), -1, -1)
                     .addItemStacks(List.of(recipe.ingredients().get(i).getItems()));
         }
